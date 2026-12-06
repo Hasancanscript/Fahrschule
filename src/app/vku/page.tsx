@@ -34,9 +34,9 @@ export default function VkuPage() {
       imageAlt="VKU-Unterricht"
       eyebrow="Angebote · VKU"
       title="VKU: Verkehrskundeunterricht"
-      description="Der Verkehrskundeunterricht ist dein Schlüssel zu sicherem und umsichtigem Fahren. Du lernst praxisnah und verständlich in einem Termin, was dich wirklich zu einer verantwortungsbewussten Fahrerin oder einem verantwortungsbewussten Fahrer macht."
+      description="Der Verkehrskundeunterricht ist ein obligatorischer Kurs mit 8 Stunden und dein Schlüssel zu sicherem und umsichtigem Fahren. Du lernst praxisnah und verständlich, was dich wirklich zu einer verantwortungsbewussten Fahrerin oder einem verantwortungsbewussten Fahrer macht."
       topics={TOPICS}
-      duration="180 Min."
+      duration="8 Stunden"
       offerKey="vku"
       sectionEyebrow="Termin anfragen"
       sectionTitle="Frag deinen VKU-Termin an"

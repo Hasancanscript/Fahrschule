@@ -42,6 +42,17 @@ npm run start
 
 Die Website braucht einen Node.js-Server, weil die beiden Formulare über `/api/anfrage` und `/api/gutschein-anfrage` E-Mails verschicken.
 
+## Google-Bewertungen
+
+Die Bewertungen auf der Website kommen automatisch von Google, sobald in `.env` zwei Werte eingetragen sind:
+
+```
+GOOGLE_PLACES_API_KEY=...  # Schlüssel aus der Google Cloud Console, nur für "Places API (New)" freigegeben
+GOOGLE_PLACE_ID=...        # ID des Google-Profils (Place ID Finder)
+```
+
+Google liefert höchstens 5 Bewertungen. Die Website fragt etwa einmal pro Tag und Sprache nach (`src/lib/google-reviews.ts`). Ohne Einstellungen oder bei einem Fehler erscheinen die festen Bewertungen aus `src/lib/i18n.tsx`.
+
 ## Preise ändern
 
 Alle Preise stehen in `src/lib/use-offers.ts` (in Rappen, z. B. `9200` = CHF 92.00). Die Preistexte auf der Startseite stehen zusätzlich in `src/lib/i18n.tsx` unter `offers`. Mindest- und Höchstbetrag für Wunsch-Gutscheine: `GIFT_SETTINGS` in `src/lib/gift-shared.ts`.

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { FieldError, INVALID_INPUT } from "@/components/FieldError";
 import { useLanguage } from "@/lib/i18n";
 import { giftText, type GiftItem, money } from "@/lib/gift-shared";
 import { useGiftCart } from "./GiftCartProvider";
@@ -65,10 +66,14 @@ export function Personalize({
   item,
   index,
   required = false,
+  error,
+  onRecipientChange,
 }: {
   item: GiftItem;
   index: number;
   required?: boolean;
+  error?: string;
+  onRecipientChange?: () => void;
 }) {
   const { lang } = useLanguage(),
     { update } = useGiftCart();
@@ -90,10 +95,14 @@ export function Personalize({
             maxLength={100}
             placeholder={giftText(lang, "Vor- und Nachname", "Prénom et nom")}
             autoComplete="off"
-            className={GIFT_INPUT}
+            name={`recipient-${item.id}`}
+            aria-invalid={!!error}
+            aria-describedby={error ? `err-recipient-${item.id}` : undefined}
+            className={error ? `${GIFT_INPUT} ${INVALID_INPUT}` : GIFT_INPUT}
             value={item.recipient}
-            onChange={(e) => update(item.id, { recipient: e.target.value })}
+            onChange={(e) => { update(item.id, { recipient: e.target.value }); onRecipientChange?.(); }}
           />
+          <FieldError id={`err-recipient-${item.id}`} message={error} />
         </label>
         <label className="block text-sm font-semibold">
           {giftText(lang, "Persönliche Nachricht (optional)", "Message personnel (facultatif)")}

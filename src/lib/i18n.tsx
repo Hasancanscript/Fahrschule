@@ -106,7 +106,7 @@ export const dict = {
         fr: "Le cours de théorie obligatoire, demandé en toute simplicité.",
       },
       price: "CHF 170.00",
-      meta: { de: "Alle Themen, 1 Termin", fr: "Tous les thèmes, 1 séance" },
+      meta: { de: "8 Stunden", fr: "8 heures" },
     },
     firstaid: {
       title: { de: "Nothelferkurs", fr: "Premiers secours" },
@@ -136,7 +136,7 @@ export const dict = {
   instructor: {
     eyebrow: { de: "Dein Fahrlehrer", fr: "Ton moniteur" },
     name: { de: "Hüseyin", fr: "Hüseyin" },
-    role: { de: "Fahrlehrer · Fahrschule fürs Leben", fr: "Moniteur · Fahrschule fürs Leben" },
+    role: { de: "Fahrlehrer bei Fahrschule fürs Leben", fr: "Moniteur chez Fahrschule fürs Leben" },
     title: { de: "Fehler sind Helfer.", fr: "Les erreurs sont des alliées." },
     p1: {
       de: "Die Windschutzscheibe ist nicht grundlos so viel grösser als der Rückspiegel: Was du gelernt hast, zählt, aber was vor dir liegt, zählt mehr. Bei mir lernst du nicht auswendig, du verstehst wirklich, was du tust und warum.",
@@ -418,8 +418,8 @@ export const dict = {
     eyebrow: { de: "Kontakt", fr: "Contact" },
     title: { de: "Nächster Halt: deine Fahrstunde.", fr: "Prochain arrêt : ta leçon." },
     sub: {
-      de: "Schreib mir per WhatsApp oder ruf direkt an, ich melde mich persönlich zurück.",
-      fr: "Écris-moi sur WhatsApp ou appelle directement, je te réponds personnellement.",
+      de: "Schreib mir per WhatsApp, ruf direkt an oder schick eine Anfrage. Sobald deine Nachricht ankommt, melde ich mich so schnell wie möglich persönlich bei dir.",
+      fr: "Écris-moi sur WhatsApp, appelle directement ou envoie une demande. Dès que ton message arrive, je te réponds personnellement le plus vite possible.",
     },
     ctaBook: { de: "Fahrstunde anfragen", fr: "Demander une leçon" },
     ctaWhatsapp: { de: "Auf WhatsApp schreiben", fr: "Écrire sur WhatsApp" },

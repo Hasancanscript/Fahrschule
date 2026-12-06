@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gutschein erstellen · Fahrschule fürs Leben</title>
+<!--
+  Gutschein-Vorlage für Hüseyin.
+  So geht's: Datei im Browser öffnen (Doppelklick), oben die Angaben eintragen,
+  dann "Als PDF speichern" klicken und im Druckfenster "Als PDF speichern" wählen.
+  Die Datei liegt bewusst nicht im Ordner public, damit sie nicht öffentlich auf der Website ist.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #141a17;
+    --muted: #5b6460;
+    --blue: #0848cc;
+    --logo-blue: #1d6ff2;
+    --logo-teal: #14b3a0;
+    --logo-green: #1fb954;
+    --line: #e3e7e5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #eef1f0; color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+
+  /* ---------- Eingabe (wird nicht gedruckt) ---------- */
+  .editor { max-width: 297mm; margin: 24px auto 16px; padding: 20px 24px; background: #fff; border-radius: 20px; box-shadow: 0 10px 30px -18px rgba(20,26,23,.35); }
+  .editor h1 { margin: 0 0 4px; font-size: 20px; }
+  .editor p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
+  .fields label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  .fields .wide { grid-column: span 3; }
+  .fields input, .fields textarea { font: inherit; font-weight: 400; font-size: 15px; padding: 10px 12px; border: 1px solid #c9d0cd; border-radius: 12px; }
+  .fields textarea { resize: vertical; min-height: 56px; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  .actions button { font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; }
+  .primary { background: #087a32; color: #fff; }
+  .secondary { background: #eef1f0; color: var(--ink); }
+
+  /* ---------- Gutschein A4 quer ---------- */
+  .voucher { width: 297mm; height: 210mm; margin: 0 auto 40px; background: #fff; display: grid; grid-template-columns: 1fr 104mm; position: relative; overflow: hidden; box-shadow: 0 20px 50px -25px rgba(20,26,23,.45); }
+
+  .left { padding: 18mm 16mm 14mm 18mm; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 4mm; }
+  .brand img { width: 15mm; height: 15mm; }
+  .wordmark { display: inline-flex; align-items: center; gap: 2mm; font-weight: 800; font-size: 6.2mm; letter-spacing: -0.01em; }
+  .leben { background: var(--blue); color: #fff; border-radius: 1.6mm; padding: 1mm 2.2mm; font-size: 0.8em; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  .gift-label { margin-top: 20mm; font-size: 6mm; font-weight: 600; color: var(--muted); }
+  .recipient { margin-top: 1mm; font-size: 17mm; line-height: 1.02; font-weight: 800; letter-spacing: -0.03em; word-break: break-word; }
+  .message { margin-top: 9mm; max-width: 140mm; padding: 5mm 6mm; border-radius: 5mm; background: #f2f7fd; border-left: 1.4mm solid var(--logo-blue); font-size: 4.6mm; line-height: 1.5; color: #263039; }
+  .message:empty { display: none; }
+  .usage { margin-top: 6mm; font-size: 4mm; color: var(--muted); }
+  .wish { margin-top: auto; margin-bottom: 8mm; font-size: 6mm; font-weight: 700; line-height: 1.3; max-width: 150mm; background: linear-gradient(90deg, var(--logo-blue), var(--logo-green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .left-footer { margin-top: 0; }
+
+  .left-footer { display: flex; gap: 14mm; align-items: flex-end; padding-top: 6mm; border-top: 0.3mm solid var(--line); }
+  .meta small { display: block; font-size: 3.2mm; font-weight: 600; color: var(--muted); }
+  .meta span { display: block; margin-top: 1mm; font-size: 4.2mm; font-weight: 600; }
+  .meta .issuer { display: inline-flex; align-items: center; gap: 1.6mm; font-weight: 600; }
+  .meta .issuer b { font-weight: 800; }
+  .meta .issuer .leben { font-size: 0.72em; padding: 0.7mm 1.6mm; }
+
+  /* perforated edge like a ticket */
+  .right { position: relative; color: #fff; padding: 18mm 14mm 14mm 16mm; display: flex; flex-direction: column;
+    background: linear-gradient(160deg, var(--logo-blue) 0%, var(--logo-teal) 55%, var(--logo-green) 100%); }
+  .right::before { content: ""; position: absolute; left: -0.5mm; top: 8mm; bottom: 8mm; border-left: 0.8mm dashed rgba(255,255,255,.85); }
+  .notch { position: absolute; left: -7mm; width: 14mm; height: 14mm; border-radius: 50%; background: #eef1f0; }
+  .notch.top { top: -7mm; } .notch.bottom { bottom: -7mm; }
+  @media print { .notch { background: #fff; } }
+
+  /* road with dashed centre line */
+  .road { position: absolute; right: -10mm; bottom: -6mm; width: 90mm; height: 90mm; opacity: .22; }
+
+  .value-label { font-size: 5mm; font-weight: 600; opacity: .9; }
+  .value { margin-top: 2mm; font-size: 17mm; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+  .currency { font-size: 7mm; font-weight: 700; margin-right: 2mm; vertical-align: 0.45em; }
+  .code-wrap { margin-top: auto; position: relative; }
+  .code-label { font-size: 3.4mm; font-weight: 600; opacity: .9; }
+  .code { margin-top: 2mm; display: inline-block; background: #fff; color: var(--ink); border-radius: 3mm; padding: 3mm 4mm; font-size: 4.1mm; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .contact { margin-top: 6mm; font-size: 3.6mm; line-height: 1.6; opacity: .95; }
+  .contact span { display: block; }
+
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    .editor { display: none; }
+    .voucher { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <section class="editor">
+    <h1>Gutschein erstellen</h1>
+    <p>Angaben eintragen, dann auf „Als PDF speichern“ klicken und im Druckfenster „Als PDF speichern“ wählen.</p>
+    <div class="fields">
+      <label>Für wen ist der Gutschein?<input id="in-name" value="Petra"></label>
+      <label>Betrag in CHF<input id="in-amount" value="100" inputmode="numeric"></label>
+      <label>Aktiviert am<input id="in-date" value="09.10.2026"></label>
+      <label class="wide">Persönliche Nachricht (optional)<textarea id="in-message">Liebe Grüsse von Papa. Viel Freude beim Fahren!</textarea></label>
+      <label class="wide">Gutscheincode<input id="in-code" value="GS-A4F7-8N3K-9P5R-2M6X"></label>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="window.print()">Als PDF speichern</button>
+      <button class="secondary" onclick="newCode()">Neuen Code erzeugen</button>
+    </div>
+  </section>
+
+  <main class="voucher">
+    <div class="left">
+      <div class="brand">
+        <img src="../public/logo.png" alt="Logo Fahrschule fürs Leben">
+        <span class="wordmark">Fahrschule fürs <span class="leben">Leben</span></span>
+      </div>
+      <div class="gift-label">Ein Geschenk für</div>
+      <div class="recipient" id="out-name"></div>
+      <div class="message" id="out-message"></div>
+      <div class="usage">Einlösbar für Fahrstunden, VKU oder Kurse.</div>
+      <div class="wish">Gute Fahrt und viel Freude auf deinem Weg zum Führerausweis!</div>
+      <div class="left-footer">
+        <div class="meta"><small>Aktiviert am</small><span id="out-date"></span></div>
+        <div class="meta"><small>Ausgestellt von</small>
+          <span class="issuer">Hüseyin, <b>Fahrschule fürs</b> <span class="leben">Leben</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <span class="notch top"></span><span class="notch bottom"></span>
+      <svg class="road" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M-10 100 C 30 70, 40 40, 110 10" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+        <path d="M-10 100 C 30 70, 40 40, 110 10" fill="none" stroke="#0b5d3a" stroke-width="1.6" stroke-dasharray="5 5"/>
+      </svg>
+      <div class="value-label">Gutscheinwert</div>
+      <div class="value"><span class="currency">CHF</span><span id="out-amount"></span></div>
+      <div class="code-wrap">
+        <div class="code-label">Gutscheincode</div>
+        <div class="code" id="out-code"></div>
+        <div class="contact">
+          <span>Termin abmachen: 078 777 81 61</span>
+          <span>fahrschulefuersleben.ch</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  function money(v) {
+    const n = Number(String(v).replace(/[^\d.]/g, "")) || 0;
+    return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "’");
+  }
+  function render() {
+    $("out-name").textContent = $("in-name").value;
+    $("out-amount").textContent = money($("in-amount").value);
+    $("out-date").textContent = $("in-date").value;
+    $("out-message").textContent = $("in-message").value.trim();
+    $("out-code").textContent = $("in-code").value;
+    document.title = "Gutschein " + ($("in-name").value || "") + " · Fahrschule fürs Leben";
+  }
+  function newCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const part = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), x => chars[x % chars.length]).join("");
+    $("in-code").value = ["GS", part(), part(), part(), part()].join("-");
+    render();
+  }
+  document.querySelectorAll(".fields input, .fields textarea").forEach(el => el.addEventListener("input", render));
+  render();
+</script>
+</body>
+</html>

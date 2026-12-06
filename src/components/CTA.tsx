@@ -7,7 +7,7 @@ import { useCookieConsent } from "@/components/CookieConsent";
 import RevealText from "@/components/RevealText";
 import { useT, dict } from "@/lib/i18n";
 
-const ADDRESS = "Aarbergstrasse 97, 2503 Biel/Bienne, Schweiz";
+const ADDRESS = "Aarbergstrasse 97, 2502 Biel/Bienne, Schweiz";
 const ENCODED_ADDRESS = encodeURIComponent(ADDRESS);
 const MAP_EMBED_SRC = `https://www.google.com/maps?q=${ENCODED_ADDRESS}&output=embed`;
 const MAP_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${ENCODED_ADDRESS}`;
@@ -60,7 +60,7 @@ export default function CTA() {
     {
       icon: <CalendarIcon />,
       label: t({ de: "Online anfragen", fr: "Demander en ligne" }),
-      value: t({ de: "Freien Termin wählen", fr: "Choisir un créneau libre" }),
+      value: t({ de: "Anfrage senden", fr: "Envoyer une demande" }),
       href: "/booking",
     },
   ];
@@ -95,7 +95,7 @@ export default function CTA() {
                 {m.icon}
               </span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink/65">{m.label}</p>
+                <p className="text-sm font-semibold text-ink/65">{m.label}</p>
                 <p className="mt-0.5 font-jakarta text-base font-bold text-ink">{m.value}</p>
               </div>
             </motion.a>
@@ -127,7 +127,7 @@ export default function CTA() {
               <p className="flex items-center gap-1.5 font-jakarta text-sm font-bold">
                 <span className="text-accent-dark">📍</span> {t(d.addressName)}
               </p>
-              <p className="mt-1 text-sm text-white/70">Aarbergstrasse 97 · 2503 Biel/Bienne</p>
+              <p className="mt-1 text-sm text-white/70">Aarbergstrasse 97 · 2502 Biel/Bienne</p>
             </div>
             <a
               href={MAP_DIRECTIONS_URL}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FieldError, INVALID_INPUT, focusFirstError } from "@/components/FieldError";
 import { useLanguage } from "@/lib/i18n";
 import { giftText, giftTotal, money, methodLabel } from "@/lib/gift-shared";
 import { saveLastOrder } from "./GiftConfirmation";
@@ -31,20 +32,28 @@ export default function GiftCheckout() {
     [accepted, setAccepted] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [website, setWebsite] = useState("");
+    [website, setWebsite] = useState(""),
+    [errors, setErrors] = useState<Record<string, string>>({});
+  const clear = (key: string) => setErrors(prev => (prev[key] ? { ...prev, [key]: "" } : prev));
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     const checkoutForm = e.currentTarget as HTMLFormElement;
-    for (const element of Array.from(checkoutForm.elements)) {
-      if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) continue;
-      element.setCustomValidity("");
-      if (element.validity.valueMissing) element.setCustomValidity(element.type === "checkbox" ? t("Bitte bestätige, dass du die Gutscheinbedingungen gelesen hast.", "Confirme que tu as lu les conditions des bons.") : t("Bitte fülle dieses Feld aus.", "Merci de remplir ce champ."));
-      else if (element.validity.typeMismatch) element.setCustomValidity(t("Bitte gib eine gültige E-Mail-Adresse ein.", "Merci de saisir une adresse e-mail valide."));
-      else if (element.name === "phone" && !/^[+()\d\s.-]{7,40}$/.test(element.value.trim())) element.setCustomValidity(t("Bitte gib eine gültige Telefonnummer ein.", "Merci de saisir un numéro de téléphone valide."));
-      else if (element.required && element.type !== "checkbox" && !element.value.trim()) element.setCustomValidity(t("Bitte fülle dieses Feld aus.", "Merci de remplir ce champ."));
+    const next: Record<string, string> = {};
+    if (!form.firstName.trim()) next.firstName = t("Bitte gib deinen Vornamen ein.", "Merci d’indiquer ton prénom.");
+    if (!form.lastName.trim()) next.lastName = t("Bitte gib deinen Nachnamen ein.", "Merci d’indiquer ton nom.");
+    if (!form.email.trim()) next.email = t("Bitte gib deine E-Mail-Adresse ein.", "Merci d’indiquer ton adresse e-mail.");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = t("Diese E-Mail-Adresse sieht nicht richtig aus.", "Cette adresse e-mail ne semble pas correcte.");
+    if (!form.phone.trim()) next.phone = t("Bitte gib deine Telefonnummer ein.", "Merci d’indiquer ton numéro de téléphone.");
+    else if (!/^[+()\d\s.-]{7,40}$/.test(form.phone.trim())) next.phone = t("Diese Telefonnummer sieht nicht richtig aus.", "Ce numéro de téléphone ne semble pas correct.");
+    for (const item of cart.items) if (!item.recipient.trim()) next[`recipient-${item.id}`] = t("Bitte gib an, für wen der Gutschein ist.", "Merci d’indiquer à qui le bon est destiné.");
+    if (!accepted) next.accepted = t("Bitte bestätige, dass du die Gutscheinbedingungen gelesen hast.", "Confirme que tu as lu les conditions des bons.");
+    setErrors(next);
+    const firstKey = ["firstName", "lastName", "email", "phone", ...cart.items.map(i => `recipient-${i.id}`), "accepted"].find(k => next[k]);
+    if (firstKey) {
+      focusFirstError(checkoutForm.querySelector<HTMLElement>(firstKey === "accepted" ? "input[type=checkbox]" : `[name="${firstKey}"]`));
+      return;
     }
-    if (!checkoutForm.reportValidity()) return;
     setBusy(true);
     setError("");
     const body = {
@@ -98,7 +107,6 @@ export default function GiftCheckout() {
         <form
           noValidate
           onSubmit={submit}
-          onInput={(e) => { const target = e.target; if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.setCustomValidity(""); }}
           className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
         >
           <fieldset disabled={busy} className="min-w-0 space-y-6 rounded-2xl border border-ink/10 p-5 sm:p-7">
@@ -138,12 +146,16 @@ export default function GiftCheckout() {
                     }
                     autoComplete={autocomplete}
                     type={type}
-                    className={GIFT_INPUT}
+                    aria-invalid={!!errors[key]}
+                    aria-describedby={errors[key] ? `err-${key}` : undefined}
+                    className={errors[key] ? `${GIFT_INPUT} ${INVALID_INPUT}` : GIFT_INPUT}
                     value={form[key]}
-                    onChange={(e) =>
-                      setForm({ ...form, [key]: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setForm({ ...form, [key]: e.target.value });
+                      clear(key);
+                    }}
                   />
+                  <FieldError id={`err-${key}`} message={errors[key]} />
                 </label>
               ))}
             </div>
@@ -152,7 +164,7 @@ export default function GiftCheckout() {
             </h2>
             <div className="grid gap-4 xl:grid-cols-2">
               {cart.items.map((item, index) => (
-                <Personalize key={item.id} item={item} index={index} required />
+                <Personalize key={item.id} item={item} index={index} required error={errors[`recipient-${item.id}`]} onRecipientChange={() => clear(`recipient-${item.id}`)} />
               ))}
             </div>
             <fieldset>
@@ -178,13 +190,19 @@ export default function GiftCheckout() {
                 </label>
               ))}
             </fieldset>
-            <label className="flex items-start gap-3 text-sm leading-relaxed">
+            <div>
+            <label className={`flex items-start gap-3 rounded-xl text-sm leading-relaxed transition ${errors.accepted ? "-m-3 bg-red-50 p-3 ring-1 ring-red-300" : ""}`}>
               <input
                 required
                 type="checkbox"
                 checked={accepted}
-                onChange={(e) => setAccepted(e.target.checked)}
-                className="mt-1"
+                onChange={(e) => {
+                  setAccepted(e.target.checked);
+                  clear("accepted");
+                }}
+                aria-invalid={!!errors.accepted}
+                aria-describedby={errors.accepted ? "err-accepted" : undefined}
+                className="mt-1 h-4 w-4 accent-[var(--accent)]"
               />
               <span>
                 {t("Ich habe die", "J’ai lu les")}{" "}
@@ -209,6 +227,8 @@ export default function GiftCheckout() {
                 .
               </span>
             </label>
+            <div className={errors.accepted ? "pt-2" : ""}><FieldError id="err-accepted" message={errors.accepted} /></div>
+            </div>
             <p className="text-sm leading-relaxed text-ink/65">{t("Info: Wir verwenden deine Kontaktdaten zur Bearbeitung deiner Gutscheinbestellung und zur Vereinbarung der Bezahlung. Weitere Informationen findest du im Datenschutz.", "Info: Nous utilisons tes coordonnées pour traiter ta commande de bons et convenir du paiement. Tu trouveras plus d’informations dans la déclaration de confidentialité.")}</p>
           </fieldset>
           <div className="min-w-0 space-y-4 lg:sticky lg:top-28">

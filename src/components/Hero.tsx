@@ -4,7 +4,6 @@ import TranslatedContent from "@/components/TranslatedContent";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import RevealText from "@/components/RevealText";
-import CountUp from "@/components/CountUp";
 import HeroVisual from "@/components/HeroVisual";
 import { useT, dict } from "@/lib/i18n";
 
@@ -39,7 +38,7 @@ export default function Hero() {
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-card px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink/60 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-card px-4 py-1.5 text-sm font-semibold text-ink/70 shadow-sm"
               >
                 <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" />
                 {t(dict.hero.badge)}
@@ -109,37 +108,6 @@ export default function Hero() {
                 </a>
               </p>
 
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.75 }}
-                className="mt-8 grid sm:mt-10 max-w-md grid-cols-3 gap-4 border-t border-ink/10 pt-7"
-              >
-                <div>
-                  <p className="font-jakarta text-2xl font-extrabold text-ink sm:text-3xl">
-                    <CountUp value={400} suffix="+" />
-                  </p>
-                  <p className="mt-1 text-xs text-ink/65">
-                    {t(dict.hero.stat1.label)}
-                  </p>
-                </div>
-                <div>
-                  <p className="font-jakarta text-2xl font-extrabold text-ink sm:text-3xl">
-                    <CountUp value={1000} suffix="+" />
-                  </p>
-                  <p className="mt-1 text-xs text-ink/65">
-                    {t(dict.hero.stat2.label)}
-                  </p>
-                </div>
-                <div>
-                  <p className="font-jakarta text-2xl font-extrabold text-ink sm:text-3xl">
-                    {dict.hero.stat3.value}
-                  </p>
-                  <p className="mt-1 text-xs text-ink/65">
-                    {t(dict.hero.stat3.label)}
-                  </p>
-                </div>
-              </motion.div>
             </div>
 
             <motion.div

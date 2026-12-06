@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/lib/i18n";
-import { GIFT_IMAGE, giftText } from "@/lib/gift-shared";
+import { giftImage, giftText } from "@/lib/gift-shared";
 export default function GiftFeature() {
   const { lang } = useLanguage(),
     t = (de: string, fr: string) => giftText(lang, de, fr);
@@ -14,7 +14,7 @@ export default function GiftFeature() {
     >
       <div className="site-container grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-accent-dark">
+          <p className="text-base font-bold text-accent-dark">
             {t("Gutscheine zum Verschenken", "Bons cadeaux à offrir")}
           </p>
           <h2
@@ -52,7 +52,7 @@ export default function GiftFeature() {
           className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
         >
           <Image
-            src={GIFT_IMAGE}
+            src={giftImage(lang)}
             alt={t(
               "Geschenkgutschein von Fahrschule fürs Leben",
               "Bon cadeau de Fahrschule fürs Leben",

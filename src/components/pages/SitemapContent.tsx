@@ -23,9 +23,10 @@ const GROUPS = [
   {
     title: "Kurse & Anfrage",
     links: [
-      { href: "/auto", label: "Auto · Schritt für Schritt" },
+      { href: "/auto", label: "Dein Weg zum Führerausweis" },
       { href: "/fahrstunde", label: "Fahrstunde" },
       { href: "/5er-abo", label: "5er-Abo" },
+      { href: "/anhaenger", label: "Anhänger (Kategorie BE)" },
       { href: "/vku", label: "VKU-Kurstermine" },
       { href: "/nothelferkurs", label: "Nothelferkurs" },
       { href: "/booking", label: "Termin anfragen" },

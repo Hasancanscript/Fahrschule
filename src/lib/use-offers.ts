@@ -14,7 +14,7 @@ const offer = (id: string, name: string, priceCents: number, extra: Partial<Publ
 export const OFFERS: Record<string, PublicOffer> = {
   single: offer("single", "Fahrstunde", 9200, { durationMin: 45 }),
   pack5: offer("pack5", "5er-Abo", 42500, { lessonsTotal: 5 }),
-  vku: offer("vku", "VKU", 17000, { durationMin: 180 }),
+  vku: offer("vku", "VKU", 17000), // obligatorischer Kurs mit 8 Stunden
 };
 
 export function useOffers() {

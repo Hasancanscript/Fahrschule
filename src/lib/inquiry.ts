@@ -2,12 +2,13 @@ import { z } from "zod";
 
 // Anfrage für Fahrstunde, 5er-Abo, VKU oder Nothelferkurs.
 
-export const INQUIRY_OFFERS = ["single", "pack5", "vku", "firstaid"] as const;
+export const INQUIRY_OFFERS = ["single", "pack5", "be", "vku", "firstaid"] as const;
 export type InquiryOffer = (typeof INQUIRY_OFFERS)[number];
 
 export const OFFER_LABELS: Record<InquiryOffer, { de: string; fr: string }> = {
   single: { de: "Fahrstunde", fr: "Leçon de conduite" },
   pack5: { de: "5er-Abo", fr: "Abo 5 leçons" },
+  be: { de: "Anhänger (Kategorie BE)", fr: "Remorque (catégorie BE)" },
   vku: { de: "VKU (Verkehrskundeunterricht)", fr: "ECR (cours de théorie de la circulation)" },
   firstaid: { de: "Nothelferkurs", fr: "Cours de premiers secours" },
 };
@@ -43,7 +44,7 @@ export function inquiryText(input: InquiryInput) {
     `Telefon: ${input.phone}`,
     `E-Mail: ${input.email}`,
     `Sprache: ${input.lang === "fr" ? "Französisch" : "Deutsch"}`,
-    ...(input.offer === "single" || input.offer === "pack5" ? [`Lernfahrausweis vorhanden: ${permit}`] : []),
+    ...(input.offer === "single" || input.offer === "pack5" || input.offer === "be" ? [`Lernfahrausweis vorhanden: ${permit}`] : []),
     "",
     "Wunschtermine:",
     input.preferredTimes || "(keine Angabe)",

@@ -2,10 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { useLanguage } from "@/lib/i18n";
 import {
   giftText,
-  GIFT_IMAGE,
+  giftImage,
   PRESETS,
   money,
   validGiftAmount,
@@ -29,7 +30,8 @@ export default function GiftShop() {
   const last = Math.floor(settings.maxCents / 5000) * 5000;
   const validCustom = first <= last && validGiftAmount(custom, settings);
   const price = (amount: number) =>
-    `CHF ${(amount / 100).toLocaleString(lang === "fr" ? "fr-CH" : "de-CH")}`;
+    // Fest formatiert (1’000), damit Server und Browser genau denselben Text erzeugen
+    `CHF ${String(Math.round(amount / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, "’")}`;
   const descriptions = [
     t(
       "Eine kleine Freude und ein Beitrag zur nächsten Fahrstunde.",
@@ -82,7 +84,7 @@ export default function GiftShop() {
     <div className="site-container py-12 sm:py-16">
       <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-accent-dark">
+          <p className="text-base font-bold text-accent-dark">
             {t("Ein Geschenk, das weiterbringt", "Un cadeau pour avancer")}
           </p>
           <h1 className="mt-4 max-w-3xl font-jakarta text-3xl font-extrabold leading-tight sm:text-5xl">
@@ -174,7 +176,7 @@ export default function GiftShop() {
             >
               <div className="border-b border-ink/5 px-3 pt-3">
                 <Image
-                  src={GIFT_IMAGE}
+                  src={giftImage(lang)}
                   alt={t(
                     "Original-Gutscheinvorlage der Fahrschule",
                     "Modèle original du bon de l’auto-école",
@@ -186,7 +188,7 @@ export default function GiftShop() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink/65">
+                <p className="text-sm font-semibold text-ink/65">
                   {t("Geschenkgutschein", "Bon cadeau")}
                 </p>
                 <h3 className="mt-2 text-2xl font-extrabold">
@@ -281,24 +283,30 @@ export default function GiftShop() {
           </aside>
         )}
       </section>
-      <section
-        className="mt-10 border-t-2 border-[#009fdf] pt-10"
-        aria-labelledby="gift-how-title"
-      >
-        <h2 id="gift-how-title" className="font-jakarta text-2xl font-bold">
+      <section className="mt-14" aria-labelledby="gift-how-title">
+        <h2 id="gift-how-title" className="font-jakarta text-[clamp(1.75rem,3.2vw,2.5rem)] font-extrabold leading-tight tracking-tight">
           {t("So kommt dein Geschenk an", "Comment recevoir ton cadeau")}
         </h2>
-        <ol className="mt-7 grid gap-7 sm:grid-cols-2 xl:grid-cols-4">
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
           {steps.map(([title, description], index) => (
-            <li key={index}>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-2 text-sm font-bold text-accent-dark">
+            <motion.li
+              key={index}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="flex gap-4 rounded-3xl border border-ink/10 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transform-none sm:block sm:p-7"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-white">
                 {index + 1}
               </span>
-              <h3 className="mt-4 font-bold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink/65">
-                {description}
-              </p>
-            </li>
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold sm:mt-5 sm:text-xl">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink/65 sm:mt-2 sm:text-base">
+                  {description}
+                </p>
+              </div>
+            </motion.li>
           ))}
         </ol>
       </section>

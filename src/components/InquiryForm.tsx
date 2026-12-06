@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FieldError, INVALID_INPUT, focusFirstError } from "@/components/FieldError";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { INQUIRY_OFFERS, OFFER_LABELS, type InquiryOffer } from "@/lib/inquiry";
@@ -19,21 +20,32 @@ export default function InquiryForm({ offer: initialOffer = "single", lockOffer 
   const [accepted, setAccepted] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
-  const driving = offer === "single" || offer === "pack5";
+  // Eigene Hinweise unter den Feldern statt der Browser-Sprechblase
+  const [errors, setErrors] = useState<Partial<Record<"name" | "phone" | "email" | "accepted", string>>>({});
+  const clear = (key: keyof typeof errors) => setErrors(prev => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  const inputClass = (key: keyof typeof errors) => errors[key] ? `${GIFT_INPUT} ${INVALID_INPUT}` : GIFT_INPUT;
+  const fieldError = (key: keyof typeof errors) => <FieldError id={`err-${key}`} message={errors[key]} />;
+  const driving = offer === "single" || offer === "pack5" || offer === "be";
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [key]: e.target.value });
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "sending") return;
     const el = e.currentTarget;
-    for (const field of Array.from(el.elements)) {
-      if (!(field instanceof HTMLInputElement) && !(field instanceof HTMLTextAreaElement)) continue;
-      field.setCustomValidity("");
-      if (field.validity.valueMissing) field.setCustomValidity(field.type === "checkbox" ? t("Bitte bestätige den Datenschutz-Hinweis.", "Merci de confirmer la note sur la protection des données.") : t("Bitte fülle dieses Feld aus.", "Merci de remplir ce champ."));
-      else if (field.validity.typeMismatch) field.setCustomValidity(t("Bitte gib eine gültige E-Mail-Adresse ein.", "Merci de saisir une adresse e-mail valide."));
-      else if (field.name === "phone" && !/^[+()\d\s.-]{7,40}$/.test(field.value.trim())) field.setCustomValidity(t("Bitte gib eine gültige Telefonnummer ein.", "Merci de saisir un numéro de téléphone valide."));
+    const next: typeof errors = {};
+    if (form.name.trim().length < 2) next.name = t("Bitte gib deinen Vor- und Nachnamen ein.", "Merci d’indiquer ton prénom et ton nom.");
+    if (!form.phone.trim()) next.phone = t("Bitte gib deine Telefonnummer ein.", "Merci d’indiquer ton numéro de téléphone.");
+    else if (!/^[+()\d\s.-]{7,40}$/.test(form.phone.trim())) next.phone = t("Diese Telefonnummer sieht nicht richtig aus.", "Ce numéro de téléphone ne semble pas correct.");
+    if (!form.email.trim()) next.email = t("Bitte gib deine E-Mail-Adresse ein.", "Merci d’indiquer ton adresse e-mail.");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = t("Diese E-Mail-Adresse sieht nicht richtig aus.", "Cette adresse e-mail ne semble pas correcte.");
+    if (!accepted) next.accepted = t("Bitte bestätige den Datenschutz-Hinweis.", "Merci de confirmer la note sur la protection des données.");
+    setErrors(next);
+    const first = (["name", "phone", "email", "accepted"] as const).find(k => next[k]);
+    if (first) {
+      const target = el.querySelector<HTMLElement>(first === "accepted" ? "input[type=checkbox]" : `[name="${first}"]`);
+      focusFirstError(target);
+      return;
     }
-    if (!el.reportValidity()) return;
     setStatus("sending");
     setError("");
     try {
@@ -76,7 +88,7 @@ export default function InquiryForm({ offer: initialOffer = "single", lockOffer 
   }
 
   return (
-    <form translate="no" noValidate onSubmit={submit} onInput={(e) => { const f = e.target; if (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) f.setCustomValidity(""); }} className="rounded-3xl border border-ink/10 bg-card p-6 shadow-sm sm:p-10">
+    <form translate="no" noValidate onSubmit={submit} className="rounded-3xl border border-ink/10 bg-card p-6 shadow-sm sm:p-10">
       <fieldset disabled={status === "sending"} className="grid gap-5 sm:grid-cols-2">
         <legend className="sr-only">{t("Anfrage", "Demande")}</legend>
         {!lockOffer && (
@@ -91,15 +103,18 @@ export default function InquiryForm({ offer: initialOffer = "single", lockOffer 
         )}
         <label className="text-sm font-semibold sm:col-span-2">
           {t("Vor- und Nachname", "Prénom et nom")}
-          <input name="name" required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={set("name")} className={GIFT_INPUT} />
+          <input name="name" required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={e => { set("name")(e); clear("name"); }} aria-invalid={!!errors.name} aria-describedby={errors.name ? "err-name" : undefined} className={inputClass("name")} />
+          {fieldError("name")}
         </label>
         <label className="text-sm font-semibold">
           {t("Telefon", "Téléphone")}
-          <input name="phone" type="tel" required maxLength={40} autoComplete="tel" inputMode="tel" value={form.phone} onChange={set("phone")} className={GIFT_INPUT} />
+          <input name="phone" type="tel" required maxLength={40} autoComplete="tel" inputMode="tel" value={form.phone} onChange={e => { set("phone")(e); clear("phone"); }} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "err-phone" : undefined} className={inputClass("phone")} />
+          {fieldError("phone")}
         </label>
         <label className="text-sm font-semibold">
           {t("E-Mail", "E-mail")}
-          <input name="email" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={set("email")} className={GIFT_INPUT} />
+          <input name="email" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={e => { set("email")(e); clear("email"); }} aria-invalid={!!errors.email} aria-describedby={errors.email ? "err-email" : undefined} className={inputClass("email")} />
+          {fieldError("email")}
         </label>
         {driving && (
           <label className="text-sm font-semibold sm:col-span-2">
@@ -126,13 +141,16 @@ export default function InquiryForm({ offer: initialOffer = "single", lockOffer 
           <label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} /></label>
         </div>
 
-        <label className="flex items-start gap-3 text-sm leading-relaxed sm:col-span-2">
-          <input required type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-1" />
+        <div className="sm:col-span-2">
+        <label className={`flex items-start gap-3 rounded-xl text-sm leading-relaxed transition ${errors.accepted ? "-m-3 bg-red-50 p-3 ring-1 ring-red-300" : ""}`}>
+          <input required type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); clear("accepted"); }} aria-invalid={!!errors.accepted} aria-describedby={errors.accepted ? "err-accepted" : undefined} className="mt-1 h-4 w-4 accent-[var(--accent)]" />
           <span>
             {t("Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage per E-Mail verwendet werden. Mehr dazu im", "J’accepte que mes données soient utilisées par e-mail pour traiter ma demande. Plus d’informations dans la")}{" "}
             <Link href="/datenschutz" target="_blank" className="text-accent-dark underline">{t("Datenschutz", "déclaration de confidentialité")}</Link>.
           </span>
         </label>
+        <div className={errors.accepted ? "pt-2" : ""}>{fieldError("accepted")}</div>
+        </div>
 
         {status === "error" && error && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 sm:col-span-2">{error}</p>

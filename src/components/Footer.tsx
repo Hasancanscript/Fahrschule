@@ -73,7 +73,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/65">
+              <h2 className="text-base font-bold text-ink">
                 {t(dict.footer.nav)}
               </h2>
               <nav className="mt-3 flex flex-col gap-2 text-sm text-ink/60">
@@ -117,7 +117,7 @@ export default function Footer() {
             </div>
 
             <div id="kontakt" className="scroll-mt-28">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/65">
+              <h2 className="text-base font-bold text-ink">
                 {t(dict.footer.contact)}
               </h2>
               <div className="mt-3 flex flex-col gap-2 text-sm text-ink/60">
@@ -146,7 +146,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/65">
+              <h2 className="text-base font-bold text-ink">
                 Rechtliches
               </h2>
               <nav className="mt-3 flex flex-col gap-2 text-sm text-ink/60">
@@ -195,7 +195,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">
+              <h2 className="text-base font-bold text-ink">
                 Social Media
               </h2>
               <div className="flex items-center gap-3 mt-3">
@@ -230,7 +230,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="border-t border-ink/8 py-6">
+          <div className="border-t border-ink/8 pb-28 pt-6 sm:pb-6">
             <div className="site-container flex flex-wrap items-center justify-start gap-x-6 gap-y-4 text-xs text-ink/60 sm:justify-between">
               <div className="flex flex-wrap items-center justify-start gap-x-5 gap-y-2">
                 <p>© Fahrschule fürs Leben. {t(dict.footer.rights)}</p>
@@ -238,7 +238,7 @@ export default function Footer() {
                   Webdesign bei{" "}
                   <a
                     href="https://qalvora.ch/"
-                    className="font-semibold underline underline-offset-4"
+                    className="font-semibold text-ink underline decoration-ink underline-offset-4 transition-colors duration-200 hover:text-[#6d3af0] hover:decoration-[#6d3af0]"
                   >
                     Qalvora.ch
                   </a>

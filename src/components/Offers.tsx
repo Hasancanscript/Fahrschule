@@ -6,6 +6,7 @@ import TranslatedContent from "@/components/TranslatedContent";
 import { useOffers } from "@/lib/use-offers";
 import { formatPrice } from "@/lib/pricing";
 import Image from "next/image";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import RevealText from "@/components/RevealText";
 import { useT, dict } from "@/lib/i18n";
@@ -60,6 +61,21 @@ export default function Offers() {
   const t = useT();
   const o = dict.offers;
   const { offers, loading: pricesLoading } = useOffers();
+  // On phones the cards sit in a swipeable row; the dots show which card is in view
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  function onRowScroll() {
+    const row = rowRef.current;
+    if (!row) return;
+    const card = row.firstElementChild as HTMLElement | null;
+    if (!card) return;
+    setCurrent(Math.round(row.scrollLeft / (card.offsetWidth + 16)));
+  }
+  function goToCard(i: number) {
+    const row = rowRef.current;
+    const card = row?.children[i] as HTMLElement | undefined;
+    if (row && card) row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 24, behavior: "smooth" });
+  }
 
   const cards = [
     {
@@ -136,18 +152,22 @@ export default function Offers() {
           <p className="mt-4 text-ink/65">{t(o.sub)}</p>
         </div>
 
-        <div className="mt-8 grid sm:mt-10 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <motion.div
+          ref={rowRef}
+          onScroll={onRowScroll}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-60px" }}
+          className="-mx-6 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 pt-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:p-0 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+        >
           {cards.map((card, i) => (
             <motion.a
               key={card.key}
               href={card.href}
               target={card.href.startsWith("http") ? "_blank" : undefined}
               rel={card.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="group relative rounded-3xl p-[3px] shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+              variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, delay: i * 0.08 } } }}
+              className="group relative w-[80%] shrink-0 snap-start rounded-3xl p-[3px] shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl sm:w-auto"
             >
               <div className="absolute inset-0 rounded-3xl ring-1 ring-line-accent/25" />
               <div className="absolute inset-0 overflow-hidden rounded-3xl">
@@ -162,7 +182,7 @@ export default function Offers() {
                 />
               </div>
 
-              <div className="relative z-10 flex w-full min-w-0 min-h-[26rem] aspect-[4/5] flex-col xl:min-h-[32rem] overflow-hidden rounded-[21px] bg-ink">
+              <div className="relative z-10 flex w-full min-w-0 min-h-[24rem] aspect-[4/5] sm:min-h-[26rem] flex-col xl:min-h-[32rem] overflow-hidden rounded-[21px] bg-ink">
                 <Image
                   src={card.image}
                   alt={card.title}
@@ -209,6 +229,22 @@ export default function Offers() {
                 </div>
               </div>
             </motion.a>
+          ))}
+        </motion.div>
+
+        {/* dots for the swipe row on phones */}
+        <div className="mt-5 flex items-center justify-center gap-2 sm:hidden">
+          {cards.map((card, i) => (
+            <button
+              key={card.key}
+              type="button"
+              aria-label={card.title}
+              aria-current={current === i || undefined}
+              onClick={() => goToCard(i)}
+              className="flex h-8 items-center justify-center px-1"
+            >
+              <span className={`block h-2 rounded-full transition-all duration-300 ${current === i ? "w-6 bg-accent" : "w-2 bg-ink/20"}`} />
+            </button>
           ))}
         </div>
       </div>

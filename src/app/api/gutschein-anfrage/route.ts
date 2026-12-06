@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { GIFT_SETTINGS, giftText, giftTotal, methodLabel, money, orderSchema, validGiftAmount } from "@/lib/gift-shared";
 import { sendInquiry } from "@/lib/mail";
+import { createGiftPdf, newGiftCode } from "@/lib/gift-pdf";
 import { guardRequest } from "@/lib/request-guard";
 
 // Gutschein-Bestellung: wird per E-Mail an die Fahrschule geschickt. Bezahlung und Gutschein
@@ -23,7 +24,22 @@ export async function POST(request: Request) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" }).slice(2).replaceAll("-", "");
   const number = `G-${today}-${randomInt(1000, 10000)}`;
   const name = `${order.firstName} ${order.lastName}`;
-  const items = order.items.map((item, i) => `${i + 1}. ${item.recipient}: ${money(item.amountCents)}${item.message ? `\n   Nachricht: ${item.message}` : ""}`);
+  // Jeder Gutschein bekommt einen eigenen Code und ein eigenes PDF (nur für die Fahrschule)
+  const codes = order.items.map(() => newGiftCode());
+  const items = order.items.map((item, i) => `${i + 1}. ${item.recipient}: ${money(item.amountCents)}, Code ${codes[i]}${item.message ? `\n   Nachricht: ${item.message}` : ""}`);
+  const issued = new Date().toLocaleDateString("de-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric" });
+  const attachments: { filename: string; content: Uint8Array; contentType: string }[] = [];
+  try {
+    for (const [i, item] of order.items.entries()) {
+      const content = await createGiftPdf({ recipient: item.recipient, amountCents: item.amountCents, message: item.message, code: codes[i], date: issued, lang: order.lang });
+      const safeName = item.recipient.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "Gutschein";
+      attachments.push({ filename: `Gutschein-${i + 1}-${safeName}-CHF-${item.amountCents / 100}.pdf`, content, contentType: "application/pdf" });
+    }
+  } catch (error) {
+    // Die Bestellung kommt trotzdem an, die Gutscheine kann die Fahrschule dann mit der Vorlage erstellen.
+    console.error("Gutschein-PDF konnte nicht erstellt werden:", error);
+    attachments.length = 0;
+  }
 
   const toSchool = [
     `Neue Gutschein-Bestellung über die Website (${number})`,
@@ -40,6 +56,10 @@ export async function POST(request: Request) {
     `Gesamtbetrag: ${money(order.totalCents)}`,
     "",
     "Bitte mit der Kundin / dem Kunden Kontakt aufnehmen, um Bezahlung und Übergabe der Gutscheine abzumachen.",
+    "",
+    attachments.length
+      ? `Die Gutscheine sind als PDF angehängt (${attachments.length} ${attachments.length === 1 ? "Datei" : "Dateien"}). Wichtig: erst nach Zahlungseingang an die Kundin / den Kunden weiterleiten.`
+      : "Hinweis: Die Gutschein-PDFs konnten nicht automatisch erstellt werden. Bitte mit der Vorlage tools/gutschein-vorlage.html erstellen.",
   ].join("\n");
 
   const t = (de: string, fr: string) => giftText(order.lang, de, fr);
@@ -62,7 +82,7 @@ export async function POST(request: Request) {
 
   try {
     await sendInquiry(
-      { subject: `Gutschein-Bestellung ${number}: ${name}, ${money(order.totalCents)}`, text: toSchool, replyTo: order.email },
+      { subject: `Gutschein-Bestellung ${number}: ${name}, ${money(order.totalCents)}`, text: toSchool, replyTo: order.email, attachments },
       { to: order.email, subject: t(`Deine Gutschein-Bestellung ${number}`, `Ta commande de bons ${number}`), text: toCustomer },
     );
   } catch (error) {

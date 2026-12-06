@@ -1,15 +1,17 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/lib/i18n";
-import { giftText, giftTotal, GIFT_IMAGE, money } from "@/lib/gift-shared";
+import { giftText, giftTotal, giftImage, money } from "@/lib/gift-shared";
 import { useGiftCart } from "./GiftCartProvider";
 import { GiftShell, OfflineNotice, Personalize, GIFT_BUTTON } from "./GiftCommon";
 
 export default function GiftCart() {
   const { lang } = useLanguage();
   const cart = useGiftCart();
-  const t = (de: string, fr: string) => giftText(lang, de, fr);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const t =(de: string, fr: string) => giftText(lang, de, fr);
   const groups = [...new Set(cart.items.map((item) => item.amountCents))].map(
     (amount) => ({ amount, items: cart.items.filter((item) => item.amountCents === amount) }),
   );
@@ -34,7 +36,7 @@ export default function GiftCart() {
             {groups.map((group) => (
               <section key={group.amount} aria-label={t(`Gutscheine für ${money(group.amount)}`, `Bons de ${money(group.amount)}`)} className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
                 <div className="flex flex-wrap items-center gap-4 border-b border-ink/10 bg-surface-2/50 p-5 sm:p-6">
-                  <Image src={GIFT_IMAGE} alt={t("Gutschein", "Bon cadeau")} width={1491} height={1055} sizes="128px" className="h-auto w-24 shrink-0 rounded-lg sm:w-32" />
+                  <Image src={giftImage(lang)} alt={t("Gutschein", "Bon cadeau")} width={1491} height={1055} sizes="128px" className="h-auto w-24 shrink-0 rounded-lg sm:w-32" />
                   <div className="min-w-0 flex-1">
                     <h2 className="text-lg font-bold sm:text-xl">{t("Wertgutschein", "Bon cadeau")}</h2>
                     <p className="mt-1 text-sm text-ink/65">{money(group.amount)} {t("pro Gutschein", "par bon")}</p>
@@ -78,11 +80,18 @@ export default function GiftCart() {
             <div className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-7">
               <h2 className="text-xl font-bold">{t("Deine Übersicht", "Ton récapitulatif")}</h2>
               <p className="mt-1 text-sm text-ink/65">{cart.items.length} {t(cart.items.length === 1 ? "Gutschein" : "Gutscheine", cart.items.length === 1 ? "bon cadeau" : "bons cadeaux")}</p>
-              <ul className="my-6 space-y-4">
+              <ul className="my-6 space-y-2">
                 {groups.map((group) => (
-                  <li key={group.amount} className="flex items-start justify-between gap-3 text-sm">
+                  <li key={group.amount} className="group flex items-center justify-between gap-3 rounded-xl py-1 text-sm">
                     <span className="text-ink/70">{group.items.length} × {money(group.amount)}</span>
-                    <span className="shrink-0 font-semibold">{money(group.amount * group.items.length)}</span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <span className="font-semibold">{money(group.amount * group.items.length)}</span>
+                      <button type="button" aria-label={t(`Alle Gutscheine zu ${money(group.amount)} entfernen`, `Supprimer tous les bons de ${money(group.amount)}`)} title={t("Entfernen", "Supprimer")}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink/45 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-accent-dark"
+                        onClick={() => { for (const item of group.items) cart.remove(item.id); }}>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -92,6 +101,22 @@ export default function GiftCart() {
               </div>
               <Link href="/checkout" className={`${GIFT_BUTTON} mt-6 w-full`}>{t("Zur Bestellübersicht", "Passer à la commande")}</Link>
               <p className="mt-3 text-center text-xs leading-relaxed text-ink/65">{t("Noch keine Zahlung. Du prüfst zuerst alle Angaben.", "Aucun paiement à cette étape. Tu vérifies d’abord toutes les informations.")}</p>
+              <div className="mt-5 border-t border-ink/10 pt-4 text-center">
+                {confirmClear ? (
+                  <div role="group" aria-label={t("Warenkorb leeren bestätigen", "Confirmer pour vider le panier")} className="rounded-xl bg-red-50 p-3">
+                    <p className="text-sm font-semibold text-red-800">{t("Wirklich alle Gutscheine entfernen?", "Vraiment supprimer tous les bons ?")}</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <button type="button" className="inline-flex min-h-10 items-center rounded-full bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700" onClick={() => { cart.clear(); setConfirmClear(false); }}>{t("Ja, alle entfernen", "Oui, tout supprimer")}</button>
+                      <button type="button" className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-ink/15 transition hover:bg-surface-2" onClick={() => setConfirmClear(false)}>{t("Abbrechen", "Annuler")}</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink/60 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-accent-dark" onClick={() => setConfirmClear(true)}>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
+                    {t("Warenkorb leeren", "Vider le panier")}
+                  </button>
+                )}
+              </div>
             </div>
             <OfflineNotice />
           </aside>

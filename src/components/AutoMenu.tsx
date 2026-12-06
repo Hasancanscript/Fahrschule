@@ -23,6 +23,7 @@ export default function AutoMenu({ mobile = false, onNavigate }: { mobile?: bool
     { href: "/#angebote", label: t({ de: "Alle Angebote", fr: "Toutes les offres" }) },
     { href: "/fahrstunde", label: t({ de: "Fahrstunde", fr: "Leçon de conduite" }) },
     { href: "/5er-abo", label: t({ de: "5er-Abo", fr: "Abonnement 5 leçons" }) },
+    { href: "/anhaenger", label: t({ de: "Anhänger (BE)", fr: "Remorque (BE)" }) },
     { href: "/vku", label: t({ de: "VKU", fr: "ECR" }) },
     { href: "/nothelferkurs", label: t({ de: "Nothelfer", fr: "Premiers secours" }) },
     { href: "/#ablauf", label: t({ de: "Ausbildung und Ablauf", fr: "Formation et étapes" }) },
@@ -36,8 +37,8 @@ export default function AutoMenu({ mobile = false, onNavigate }: { mobile?: bool
       </button>
       {open && <div id={id} className={mobile ? "mt-1 rounded-2xl border border-ink/10 bg-white p-2" : "absolute left-1/2 top-full mt-2 w-72 -translate-x-1/2 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl"}>
         <Link href="/auto" onClick={navigate} className="block rounded-xl bg-accent-soft px-4 py-3 text-ink transition hover:bg-accent/20">
-          <span className="block text-sm font-bold">{t({ de: "Auto · Kategorie B", fr: "Auto · Catégorie B" })}</span>
-          <span className="mt-1 block whitespace-normal text-xs text-ink/60">{t({ de: "Schritt für Schritt zum Führerausweis", fr: "Ton permis, étape par étape" })} →</span>
+          <span className="block text-sm font-bold">{t({ de: "Dein Weg zum Führerausweis", fr: "Ton chemin vers le permis" })}</span>
+          <span className="mt-1 block whitespace-normal text-xs text-ink/60">{t({ de: "Alle Schritte für Kategorie B einfach erklärt", fr: "Toutes les étapes pour la catégorie B, expliquées simplement" })} →</span>
         </Link>
         <div className="mt-2 flex flex-col">{links.map(link => <Link key={link.href} href={link.href} onClick={navigate} className="flex min-h-11 items-center justify-between rounded-xl px-4 py-2 text-left text-sm transition hover:bg-surface-2 hover:text-accent-dark">{link.label}<span aria-hidden="true">→</span></Link>)}</div>
       </div>}

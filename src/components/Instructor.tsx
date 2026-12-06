@@ -34,7 +34,7 @@ export default function Instructor() {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent" />
             <div className="absolute inset-x-6 bottom-6 rounded-2xl border border-white/10 bg-ink/90 p-5 shadow-sm backdrop-blur-md">
               <p className="font-jakarta text-lg font-bold text-white">{t(d.name)}</p>
-              <p className="text-sm text-white/70"><BrandText text={t(d.role)} /></p>
+              <p className="text-sm text-white/70"><BrandText text={t(d.role)} onDark /></p>
             </div>
           </motion.div>
 

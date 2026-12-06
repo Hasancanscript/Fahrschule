@@ -1,5 +1,7 @@
 import { z } from "zod";
-export const GIFT_IMAGE = "/Fahrschule fürs Leben Gutschein.png";
+// Gutschein-Bild passend zur Sprache: Deutsch "Gutschein", Französisch "Bon cadeau".
+export const giftImage = (lang: string) =>
+  lang === "fr" ? "/Französischer Fahrschul-Gutschein.png" : "/Schweizer Fahrschul-Gutschein fürs Leben.png";
 export const PRESETS = [5000, 10000, 20000];
 export const MAX_GIFTS = 30;
 export type GiftItem = {

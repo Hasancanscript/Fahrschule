@@ -174,3 +174,47 @@ export const DRIVING_RULE_NOTE = {
 export const DRIVING_SOURCE_URL = "https://www.svsa.sid.be.ch/de/start/lernfahrer/lernfahrausweis/";
 
 // Theory update source: https://www.sg.ch/verkehr/strassenverkehr/lernfahrausweise/theoriepruefung/neuerungen-fahrausbildung-2027.html
+
+// ---------- Ablauf ab 1. Januar 2027 ----------
+// Neu: Der VKU muss vor der Anmeldung zur Theorieprüfung abgeschlossen sein, ein Lernfahrausweis ist dafür nicht nötig,
+// frühestens sechs Monate vor Erreichen des Mindestalters. Die Basistheorieprüfung umfasst 55 Fragen inklusive VKU-Inhalten.
+// Quellen: ASTRA (Änderungen vom 19. Dezember 2025), Kanton St. Gallen "Neuerungen Fahrausbildung 2027".
+export const RULES_2027_START = "2027-01-01";
+
+const step = (i: number) => DRIVING_STEPS[i];
+export const DRIVING_STEPS_2027: readonly DrivingStep[] = [
+  step(0),
+  step(1),
+  step(2),
+  {
+    title: { de: "VKU absolvieren", fr: "Suivre l’ECR" },
+    text: {
+      de: "Der obligatorische Verkehrskundeunterricht dauert 8 Stunden. Ab 2027 musst du ihn abschliessen, bevor du dich zur Theorieprüfung anmeldest. Einen Lernfahrausweis brauchst du dafür nicht: Du kannst den VKU frühestens sechs Monate vor Erreichen des Mindestalters besuchen.",
+      fr: "Le cours obligatoire de théorie de la circulation dure 8 heures. Dès 2027, tu dois le terminer avant de t’inscrire à l’examen théorique. Tu n’as pas besoin de permis d’élève pour cela: tu peux suivre l’ECR au plus tôt six mois avant d’atteindre l’âge minimum.",
+    },
+    banner: { de: "Neu ab 2027: vor der Theorie", fr: "Nouveau dès 2027: avant la théorie" },
+    links: [{ href: "/vku", label: { de: "Zum VKU", fr: "Vers l’ECR" } }],
+  },
+  {
+    title: { de: "Theorieprüfung bestehen", fr: "Réussir l’examen théorique" },
+    text: {
+      de: "Nach der Zulassung und dem VKU meldest du dich zur Basistheorieprüfung an. Ab 2027 umfasst sie 55 Fragen, inklusive der Inhalte aus dem VKU.",
+      fr: "Après l’admission et l’ECR, tu t’inscris à l’examen théorique de base. Dès 2027, il comprend 55 questions, y compris les contenus de l’ECR.",
+    },
+    banner: { de: "55 Fragen inkl. VKU", fr: "55 questions, ECR inclus" },
+  },
+  step(4),
+  step(5),
+  step(7),
+  step(8),
+];
+
+export const DRIVING_RULE_NOTE_2027 = {
+  title: { de: "Ablauf ab 1. Januar 2027", fr: "Déroulement dès le 1er janvier 2027" },
+  text: {
+    de: "Sehtest und Nothelferkurs kannst du in beliebiger Reihenfolge vorbereiten: beides muss für das erste Gesuch vorliegen. Neu musst du den VKU abschliessen, bevor du dich zur Theorieprüfung anmeldest. Wer die Theorieprüfung schon vor 2027 bestanden hat, weist den VKU spätestens bei der Anmeldung zur praktischen Prüfung nach.",
+    fr: "Tu peux préparer le test de vue et les premiers secours dans l’ordre de ton choix: les deux sont nécessaires pour la première demande. Nouveau: tu dois terminer l’ECR avant de t’inscrire à l’examen théorique. Si tu as réussi la théorie avant 2027, tu présentes l’ECR au plus tard lors de l’inscription à l’examen pratique.",
+  },
+  sourceLabel: { de: "Stand: Dezember 2026 · Quelle: ASTRA und Kanton St. Gallen", fr: "État: décembre 2026 · Source: OFROU et canton de Saint-Gall" },
+};
+export const DRIVING_SOURCE_URL_2027 = "https://www.sg.ch/verkehr/strassenverkehr/lernfahrausweise/theoriepruefung/neuerungen-fahrausbildung-2027.html";

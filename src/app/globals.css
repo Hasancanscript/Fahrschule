@@ -185,3 +185,16 @@ body:has(dialog[open]) .whatsapp-contact { visibility: hidden; }
 @media (min-width: 1024px) { .site-container { padding-inline: 2.5rem; } }
 @media (min-width: 1536px) { .site-container { padding-inline: 3rem; }
 }
+
+/* Touch devices: buttons and cards press in slightly when tapped, like a real button.
+   Uses the separate `scale` property, so existing transforms and animations stay untouched. */
+@media (hover: none) and (pointer: coarse) {
+  a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  a:active, button:active, [role="button"]:active { scale: 0.97; }
+}
+
+/* Light streak gliding once across a button (Fahrstunde call to action, when the light turns green) */
+@keyframes cta-shine {
+  from { left: -50%; }
+  to { left: 130%; }
+}

@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n";
 import { isInquiryOffer } from "@/lib/inquiry";
 import InquiryForm from "@/components/InquiryForm";
 
-// Termin anfragen. Das Angebot kommt aus ?offer=single|pack5|vku|firstaid.
+// Termin anfragen. Das Angebot kommt aus ?offer=single|pack5|be|vku|firstaid.
 function Inquiry() {
   const params = useSearchParams();
   const offer = params.get("offer");
@@ -20,12 +20,12 @@ export default function BookingPage() {
     <div translate="no" className="bg-surface pb-24 pt-12 sm:pt-16">
       <div className="site-container">
         <div className="mx-auto max-w-3xl">
-        <span className="inline-block w-fit rounded-md bg-[#009fdf] px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-ink">{t("Anfrage", "Demande")}</span>
+        <span className="inline-block w-fit text-base font-bold text-accent-dark">{t("Anfrage", "Demande")}</span>
         <h1 className="mt-3 font-jakarta text-3xl font-extrabold text-ink sm:text-4xl">{t("Termin anfragen", "Demander un rendez-vous")}</h1>
         <p className="mt-4 text-lg text-ink/70">
           {t(
-            "Schreib uns, was du möchtest und wann du Zeit hast. Hüseyin meldet sich persönlich bei dir und macht den Termin mit dir ab.",
-            "Dis-nous ce que tu souhaites et quand tu es disponible. Hüseyin te contacte personnellement pour fixer le rendez-vous avec toi.",
+            "Schreib uns, was du möchtest und wann du Zeit hast. Sobald deine Anfrage ankommt, meldet sich Hüseyin so schnell wie möglich persönlich bei dir und macht den Termin mit dir ab.",
+            "Dis-nous ce que tu souhaites et quand tu es disponible. Dès que ta demande arrive, Hüseyin te contacte personnellement le plus vite possible pour fixer le rendez-vous avec toi.",
           )}
         </p>
         <p className="mt-2 text-ink/70">

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Nur im Testmodus: Handys im Heimnetz (WLAN) dürfen die Seite laden
+  allowedDevOrigins: ["192.168.1.*"],
   // Keine automatisch erzeugte AGENTS.md
   agentRules: false,
   async headers() {
@@ -14,7 +16,7 @@ const nextConfig: NextConfig = {
       ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
     ] }, { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] }];
   },
-  images: { minimumCacheTTL: 86400, localPatterns: [{ pathname: "/**", search: "" }, { pathname: "/**", search: "?v=20261007" }, { pathname: "/**", search: "?v=20261101" }] },
+  images: { minimumCacheTTL: 86400, localPatterns: [{ pathname: "/**", search: "" }, { pathname: "/**", search: "?v=20261007" }, { pathname: "/**", search: "?v=20261101" }, { pathname: "/**", search: "?v=20261206" }] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

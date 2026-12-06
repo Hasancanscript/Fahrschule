@@ -7,7 +7,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import BrandText from "@/components/BrandText";
 import RevealText from "@/components/RevealText";
-import { useT, dict } from "@/lib/i18n";
+import { useT, dict, useLanguage } from "@/lib/i18n";
 
 const FACTS = [
   { label: { de: "Standort", fr: "Lieu" }, value: { de: "Biel/Bienne", fr: "Bienne" } },
@@ -80,6 +80,7 @@ const VALUE_ICONS = [<ShieldIcon key="shield" />, <HeartIcon key="heart" />, <Sc
 
 export default function UeberMichPage() {
   const t = useT();
+  const { lang } = useLanguage();
   const d = dict.instructor;
   const mv = dict.missionVision;
 
@@ -89,7 +90,7 @@ export default function UeberMichPage() {
         <div className="site-container grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
           {FACTS.map((f) => (
             <div key={f.label.de}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-white/40">{t(f.label)}</p>
+              <p className="text-sm font-semibold text-white/55">{t(f.label)}</p>
               <p className="mt-1 font-jakarta text-lg font-bold text-white">{t(f.value)}</p>
             </div>
           ))}
@@ -103,7 +104,7 @@ export default function UeberMichPage() {
 
         <div className="mt-8 grid gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent-dark">{t(d.eyebrow)}</span>
+            <span className="text-base font-bold text-accent-dark">{t(d.eyebrow)}</span>
 
             <div className="mt-4 text-4xl text-accent-dark">&ldquo;</div>
             <RevealText
@@ -131,8 +132,8 @@ export default function UeberMichPage() {
               className="mt-7 border-l-4 border-accent py-1 pl-5"
             >
               <p className="font-jakarta text-xl font-bold italic text-ink"><BrandText text={t(d.quote)} /></p>
-              <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-ink/40">
-                {t(d.name)} · <BrandText text={t(d.role)} />
+              <p className="mt-3 text-sm font-semibold text-ink/55">
+                {t(d.name)}
               </p>
             </motion.div>
 
@@ -186,7 +187,7 @@ export default function UeberMichPage() {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent" />
             <div className="absolute inset-x-6 bottom-6 rounded-2xl border border-white/10 bg-ink/90 p-5 shadow-sm backdrop-blur-md">
               <p className="font-jakarta text-lg font-bold text-white">{t(d.name)}</p>
-              <p className="text-sm text-white/70"><BrandText text={t(d.role)} /></p>
+              <p className="text-sm text-white/70"><BrandText text={t(d.role)} onDark /></p>
             </div>
           </motion.div>
         </div>
@@ -202,7 +203,7 @@ export default function UeberMichPage() {
           />
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:grid-rows-[repeat(9,auto)] lg:items-stretch">
+        <div className="mx-auto mt-12 grid max-w-[1640px] gap-6 lg:grid-cols-2 lg:grid-rows-[repeat(9,auto)] lg:items-stretch">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -210,8 +211,8 @@ export default function UeberMichPage() {
             transition={{ duration: 0.5 }}
             className="flex flex-col overflow-hidden rounded-3xl border border-ink/8 bg-card shadow-sm lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0 transition-[box-shadow,border-color,translate] duration-300 hover:[translate:0_-6px] hover:border-accent-dark hover:shadow-[0_18px_40px_-12px_rgba(8,122,50,0.3)]"
           >
-            <div className="relative aspect-[4/3] w-full bg-surface-2">
-              <Image src="/mission-illustration.png?v=20261007" alt={t(mv.mission.title)} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-fill" />
+            <div className="relative aspect-[4/3] w-full bg-white">
+              <Image src={lang === "fr" ? "/Notre-Mission.png" : "/Missionsgrafik-mit-Original-Logo.png"} alt={t(mv.mission.title)} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" />
             </div>
             <div className="flex flex-1 flex-col p-7 sm:p-8 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent-dark">
@@ -248,8 +249,8 @@ export default function UeberMichPage() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="flex flex-col overflow-hidden rounded-3xl border border-ink/8 bg-card shadow-sm lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0 transition-[box-shadow,border-color,translate] duration-300 hover:[translate:0_-6px] hover:border-accent-dark hover:shadow-[0_18px_40px_-12px_rgba(8,122,50,0.3)]"
           >
-            <div className="relative aspect-[4/3] w-full bg-surface-2">
-              <Image src="/vision-illustration.png?v=20261007" alt={t(mv.vision.title)} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-fill" />
+            <div className="relative aspect-[4/3] w-full bg-white">
+              <Image src={lang === "fr" ? "/Notre-Vision.png" : "/Visionsgrafik-mit-Original-Logo.png"} alt={t(mv.vision.title)} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" />
             </div>
             <div className="flex flex-1 flex-col p-7 sm:p-8 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-2-soft text-accent-2-dark">
@@ -288,7 +289,7 @@ export default function UeberMichPage() {
           />
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-3 hyphens-auto sm:hyphens-manual sm:gap-5 lg:grid-cols-4">
           {mv.values.items.map((item, i) => (
             <motion.div
               key={item.title.de}
@@ -296,7 +297,7 @@ export default function UeberMichPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: i * 0.08 }}
-              className="flex flex-col rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#009fdf]/25 hover:shadow-md"
+              className="flex flex-col rounded-2xl border border-ink/8 bg-card p-4 shadow-sm sm:p-6 transition duration-300 hover:-translate-y-1 hover:border-[#009fdf]/25 hover:shadow-md"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent-dark">
                 {VALUE_ICONS[i]}
@@ -308,7 +309,15 @@ export default function UeberMichPage() {
           ))}
         </div>
 
-        <p className="mt-14 text-center font-jakarta text-lg font-semibold text-ink/70"><BrandText text={t(mv.closing)} /></p>
+        {/* a light reflection glides slowly over the sentence, then again every few seconds */}
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.8 }} className="mt-14 text-center">
+          <p className="relative inline-block overflow-hidden px-2 font-jakarta text-lg font-semibold text-ink/70">
+            <BrandText text={t(mv.closing)} />
+            <motion.span aria-hidden="true"
+              variants={{ hidden: { left: "-40%" }, show: { left: "130%", transition: { duration: 2.6, delay: 0.3, ease: [0.4, 0, 0.2, 1], repeat: Infinity, repeatDelay: 6 } } }}
+              className="pointer-events-none absolute -inset-y-2 w-1/4 -skew-x-[20deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.9)_45%,rgba(255,255,255,0.9)_55%,transparent)] motion-reduce:hidden" />
+          </p>
+        </motion.div>
       </section>
     </div>
   )}</TranslatedContent>;

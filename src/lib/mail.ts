@@ -24,7 +24,8 @@ function transport() {
   });
 }
 
-type Mail = { subject: string; text: string; replyTo?: string };
+type Attachment = { filename: string; content: Uint8Array; contentType?: string };
+type Mail = { subject: string; text: string; replyTo?: string; attachments?: Attachment[] };
 
 /**
  * Schickt die Anfrage an die Fahrschule und eine Kopie an die Kundin / den Kunden.
@@ -34,13 +35,26 @@ export async function sendInquiry(toSchool: Mail, toCustomer: Mail & { to: strin
   if (!mailConfigured()) {
     if (process.env.NODE_ENV === "development") {
       console.info(`[Anfrage, Testmodus ohne E-Mail]\n${toSchool.subject}\n\n${toSchool.text}`);
+      // Anhänge zum Anschauen lokal speichern
+      if (toSchool.attachments?.length) {
+        const { mkdir, writeFile } = await import("node:fs/promises");
+        const { join } = await import("node:path");
+        const { tmpdir } = await import("node:os");
+        const dir = join(tmpdir(), "fahrschule-anhaenge");
+        await mkdir(dir, { recursive: true });
+        for (const file of toSchool.attachments) await writeFile(join(dir, file.filename), file.content);
+        console.info(`[Anhänge gespeichert in ${dir}]`);
+      }
       return;
     }
     throw new Error("E-Mail-Versand ist nicht eingerichtet.");
   }
   const t = transport();
   const from = process.env.SMTP_FROM!;
-  await t.sendMail({ from, to: process.env.INBOX_EMAIL, subject: toSchool.subject, text: toSchool.text, replyTo: toSchool.replyTo });
+  await t.sendMail({
+    from, to: process.env.INBOX_EMAIL, subject: toSchool.subject, text: toSchool.text, replyTo: toSchool.replyTo,
+    attachments: toSchool.attachments?.map(file => ({ filename: file.filename, content: Buffer.from(file.content), contentType: file.contentType })),
+  });
   // Die Kopie ist ein Extra: schlägt sie fehl, ist die Anfrage trotzdem angekommen.
   try {
     await t.sendMail({ from, to: toCustomer.to, subject: toCustomer.subject, text: toCustomer.text, replyTo: process.env.INBOX_EMAIL });

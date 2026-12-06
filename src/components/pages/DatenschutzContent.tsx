@@ -8,13 +8,13 @@ import GiftPrivacy from "@/components/gifts/GiftPrivacy"; import LegalLayout fro
 
 export default function DatenschutzPage() {
   return <TranslatedContent>{(
-    <LegalLayout title="Datenschutzerklärung" updated="31. Oktober 2026"><GiftPrivacy/>
+    <LegalLayout title="Datenschutzerklärung" updated="6. Dezember 2026"><GiftPrivacy/>
       <section>
         <h2 className="font-jakarta text-lg font-bold text-ink">Verantwortliche Stelle</h2>
         <p className="mt-2">
           Hüseyin Katranbayiri, Fahrschule fürs Leben (Einzelunternehmen)
           <br />
-          Aegertenstrasse 28, 2503 Biel/Bienne, Schweiz
+          Aarbergstrasse 97, 2502 Biel/Bienne, Schweiz
           <br />
           E-Mail:{" "}
           <a href="mailto:info@fahrschulefuersleben.ch" className="text-accent-dark hover:underline">
@@ -121,7 +121,7 @@ export default function DatenschutzPage() {
       </section>
       <section>
         <h2 className="font-jakarta text-lg font-bold text-ink">Illustrationen und künstliche Intelligenz</h2>
-        <p className="mt-2">Die Bilder und Fotos dieser Website sind mit künstlicher Intelligenz erstellte Illustrationen. Über die Website werden keine Kundendaten an einen Dienst zur KI-Bilderstellung übermittelt. Weitere Angaben zu den Bildern findest du im Impressum.</p>
+        <p className="mt-2">Mit Ausnahme der Fotos von Hüseyin sind die Bilder dieser Website mit künstlicher Intelligenz erstellte Illustrationen. Über die Website werden keine Kundendaten an einen Dienst zur KI-Bilderstellung übermittelt. Weitere Angaben zu den Bildern findest du im Impressum.</p>
       </section>
       <section>
         <h2 className="font-jakarta text-lg font-bold text-ink">Deine Rechte und Kontakt</h2>

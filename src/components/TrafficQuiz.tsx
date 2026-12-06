@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import RevealText from "@/components/RevealText";
 import { useT } from "@/lib/i18n";
 import { QUESTIONS, type Text } from "@/components/quiz-questions";
+import { useNewRules } from "@/lib/use-driving-plan";
 
 // Pro Runde kommen ROUND zufällige Fragen aus allen Fragen dran
 const ROUND = 10;
@@ -23,6 +24,7 @@ const FIRST_ROUND = [0, 1, 5, 6, 2, 10, 4, 18, 13, 3];
 
 export default function TrafficQuiz() {
   const t = useT();
+  const newRules = useNewRules();
   const [order, setOrder] = useState(FIRST_ROUND);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -83,6 +85,44 @@ export default function TrafficQuiz() {
           </p>
         </div>
 
+        {/* Hinweis: neue Theorieprüfung mit 55 Fragen ab 2027 */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5 }}
+          className="mx-auto mt-8 flex max-w-4xl items-center gap-4 rounded-3xl bg-[linear-gradient(100deg,#0848cc,#14b3a0)] p-5 text-white shadow-lg shadow-[#0848cc]/20 sm:gap-5 sm:p-6"
+        >
+          {/* soft glow pulse: drawn with box-shadow instead of scaling, so it stays sharp */}
+          <motion.span
+            animate={{
+              scale: [1, 1.12, 1],
+              boxShadow: [
+                "0 0 0 0px rgba(255,255,255,0.55), 0 6px 18px rgba(0,0,0,0.12)",
+                "0 0 0 8px rgba(255,255,255,0.25), 0 10px 24px rgba(0,0,0,0.18)",
+                "0 0 0 14px rgba(255,255,255,0), 0 6px 18px rgba(0,0,0,0.12)",
+              ],
+            }}
+            transition={{ duration: 1.6, times: [0, 0.35, 1], repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-black text-[#0848cc] sm:h-16 sm:w-16 sm:text-2xl"
+          >
+            55
+          </motion.span>
+          <p className="leading-relaxed">
+            <span className="block text-lg font-bold">
+              {t(newRules
+                ? { de: "Neu: Die Theorieprüfung hat 55 Fragen", fr: "Nouveau : l’examen théorique compte 55 questions" }
+                : { de: "Ab Januar 2027 hat die Theorieprüfung 55 Fragen", fr: "Dès janvier 2027, l’examen théorique compte 55 questions" })}
+            </span>
+            <span className="block text-white/85">
+              {t({
+                de: "Darum bauen wir unser Quiz bald auf 55 Fragen aus. Sei gespannt und übe schon jetzt fleissig mit!",
+                fr: "C’est pourquoi notre quiz passera bientôt à 55 questions. Reste à l’écoute et entraîne-toi dès maintenant !",
+              })}
+            </span>
+          </p>
+        </motion.div>
+
         <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-[2rem] border border-ink/8 bg-card shadow-xl shadow-ink/5 sm:mt-10">
           {/* Fortschritt */}
           <div className="flex gap-1.5 px-6 pt-6 sm:px-8 sm:pt-8">
@@ -117,7 +157,7 @@ export default function TrafficQuiz() {
                 </motion.div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">
+                  <p className="text-sm font-semibold text-ink/55">
                     {t({ de: "Frage", fr: "Question" })} {index + 1} / {order.length}
                   </p>
                   <h3 className="mt-2 font-jakarta text-lg font-bold leading-snug text-ink sm:text-xl">

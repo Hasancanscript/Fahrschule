@@ -7,7 +7,8 @@ import Link from "next/link";
 import { motion, useScroll, useTransform, useReducedMotion, useInView } from "framer-motion";
 import RevealText from "@/components/RevealText";
 import { useT, dict } from "@/lib/i18n";
-import { DRIVING_SOURCE_URL } from "@/lib/driving-steps";
+import { useDrivingPlan } from "@/lib/use-driving-plan";
+import PlanToggle from "@/components/PlanToggle";
 
 type Translatable = { de: string; fr: string };
 
@@ -64,7 +65,8 @@ function FlagIcon() {
 
 export default function Process() {
   const t = useT();
-  const steps = dict.process.steps as readonly Step[];
+  const { plan, setPlan, canChoose, steps: planSteps, rules, sourceUrl } = useDrivingPlan();
+  const steps = planSteps as readonly Step[];
   const total = steps.length;
 
   const olRef = useRef<HTMLOListElement>(null);
@@ -86,7 +88,7 @@ export default function Process() {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [total]);
+  }, [total, plan]);
 
   const { scrollYProgress } = useScroll({ target: railRef, offset: ["start center", "end center"] });
   const dotTop = useTransform(scrollYProgress, (v) => `${Math.min(Math.max(v, 0), 1) * 100}%`);
@@ -104,10 +106,12 @@ export default function Process() {
           <p className="mt-4 text-ink/65">{t(dict.process.sub)}</p>
         </div>
 
-        <aside className="mt-8 rounded-2xl border border-accent/20 bg-accent-soft p-5 sm:p-6">
-          <h3 className="font-jakarta text-base font-bold text-ink">{t(dict.process.rules.title)}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink/70">{t(dict.process.rules.text)}</p>
-          <a href={DRIVING_SOURCE_URL} className="mt-3 inline-block text-xs font-semibold text-accent-dark underline">{t(dict.process.rules.sourceLabel)}</a>
+        {canChoose && <div className="mt-8 flex justify-center"><PlanToggle plan={plan} onChange={setPlan} /></div>}
+
+        <aside className="mt-6 rounded-2xl border border-accent/20 bg-accent-soft p-5 sm:p-6">
+          <h3 className="font-jakarta text-base font-bold text-ink">{t(rules.title)}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink/70">{t(rules.text)}</p>
+          <a href={sourceUrl} className="mt-3 inline-block text-xs font-semibold text-accent-dark underline">{t(rules.sourceLabel)}</a>
         </aside>
 
         <ol ref={olRef} className="relative mt-16 flex flex-col gap-3">
